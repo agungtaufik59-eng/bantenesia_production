@@ -160,16 +160,25 @@
     const frame = document.getElementById('app-frame');
     const offlineBanner = document.getElementById('offline-banner');
 
+    let splashHidden = false;
     function hideSplash() {
+      if (splashHidden) return;
+      splashHidden = true;
       splash.classList.add('hide');
     }
 
-    frame.addEventListener('load', () => {
-      setTimeout(hideSplash, 300);
+    // Tunggu sinyal BNT_READY dari aplikasi di dalam iframe (1x loading saja)
+    window.addEventListener('message', (event) => {
+      if (event.data && event.data.type === 'BNT_READY') {
+        hideSplash();
+      }
     });
 
-    // Pengaman agar splash tidak menggantung jika browser menunda event load
-    setTimeout(hideSplash, 6000);
+    // Pengaman jika postMessage tertahan / offline
+    frame.addEventListener('load', () => {
+      setTimeout(hideSplash, 7000);
+    });
+    setTimeout(hideSplash, 12000);
 
     // Status koneksi
     function updateNetworkStatus() {
