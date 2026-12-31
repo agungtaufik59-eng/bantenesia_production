@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1A2B4C" />
+  <meta name="description" content="Sistem Manajemen Akademi Tari &amp; Produksi Bantenesia Production" />
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
+
+  <!-- iOS Web App Meta -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Bantenesia" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+
+  <title>Bantenesia Production</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #1A2B4C;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #app-frame {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      border: 0;
+      display: block;
+      background: #f4f7fb;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    /* Splash Screen */
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      background: linear-gradient(160deg, #1A2B4C 0%, #111c33 100%);
+      color: #ffffff;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    #splash.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #splash img {
+      width: 96px;
+      height: 96px;
+      border-radius: 22px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    #splash .brand {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: #ffffff;
+    }
+
+    #splash .sub {
+      font-size: 12px;
+      color: #C5A059;
+      margin-top: -12px;
+      letter-spacing: 0.4px;
+    }
+
+    .spinner {
+      width: 26px;
+      height: 26px;
+      border: 3px solid rgba(255, 255, 255, 0.2);
+      border-top-color: #C5A059;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Banner Offline */
+    #offline-banner {
+      position: fixed;
+      top: calc(12px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-120px);
+      z-index: 60;
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      transition: transform 0.25s ease;
+      white-space: nowrap;
+    }
+
+    #offline-banner.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <!-- Splash loading awal -->
+  <div id="splash" aria-label="Memuat Bantenesia Production">
+    <img src="./icon-192.png" alt="Bantenesia Production" />
+    <div class="brand">BANTENESIA PRODUCTION</div>
+    <div class="sub">Academy &amp; Production System</div>
+    <div class="spinner" aria-hidden="true"></div>
+  </div>
+
+  <!-- Indikator offline -->
+  <div id="offline-banner" role="status">Tidak ada koneksi internet</div>
+
+  <!--
+    PENTING:
+    Ganti URL di atribut src di bawah dengan URL deployment /exec terbaru
+    dari Google Apps Script kamu (Deploy > Manage deployments > Web app URL).
+  -->
+  <iframe
+    id="app-frame"
+    src="https://script.google.com/macros/s/AKfycbzwD03iv1AaLdHJUwFG5uaKt9cQyeUwGpGLbZtzCa9E_fWmNxArmHpnkOSKZq-KlR4/exec"
+    title="Bantenesia Production"
+    allow="camera; microphone; geolocation; clipboard-read; clipboard-write; autoplay; fullscreen"
+    allowfullscreen
+    referrerpolicy="no-referrer-when-downgrade"
+  ></iframe>
+
+  <script>
+    const splash = document.getElementById('splash');
+    const frame = document.getElementById('app-frame');
+    const offlineBanner = document.getElementById('offline-banner');
+
+    function hideSplash() {
+      splash.classList.add('hide');
+    }
+
+    frame.addEventListener('load', () => {
+      setTimeout(hideSplash, 300);
+    });
+
+    // Pengaman agar splash tidak menggantung jika browser menunda event load
+    setTimeout(hideSplash, 6000);
+
+    // Status koneksi
+    function updateNetworkStatus() {
+      if (navigator.onLine) {
+        offlineBanner.classList.remove('show');
+      } else {
+        offlineBanner.classList.add('show');
+      }
+    }
+    window.addEventListener('online', updateNetworkStatus);
+    window.addEventListener('offline', updateNetworkStatus);
+    updateNetworkStatus();
+
+    // Registrasi Service Worker PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' })
+          .catch((err) => console.warn('SW registration failed:', err));
+      });
+    }
+  </script>
+</body>
+</html>
